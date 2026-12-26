@@ -1,0 +1,10 @@
+CNAEScout
+Copyright 2026 Yury Cavalcante
+
+The Apache-2.0 license covers the code of this package, not the taxonomy it includes.
+
+src/cnaescout/data/cnae-subclasses-2.3.json.gz is a compact copy of the official
+CNAE-Subclasses 2.3 texts. Source: IBGE / Comissao Nacional de Classificacao (Concla),
+https://servicodados.ibge.gov.br/api/v2/cnae/subclasses, retrieved on 2026-12-26.
+Only the layout changed: texts were trimmed and notes were split into "includes" and
+"excludes". This package is not affiliated with or endorsed by IBGE or Concla.
