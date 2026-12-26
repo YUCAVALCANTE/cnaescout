@@ -1,0 +1,71 @@
+split,description,expected
+dev,padaria com fabricação própria de pães,1091102
+dev,salão de cabeleireiro,9602501
+dev,restaurante de comida caseira,5611201
+dev,oficina mecânica de carros,4520001
+dev,farmácia,4771701
+dev,pet shop venda de ração,4789004
+dev,academia de musculação,9313100
+dev,escritório de contabilidade,6920601
+dev,advogado,6911701
+dev,desenvolvimento de software sob encomenda,6201501
+dev,loja de roupas,4781400
+dev,serviço de motoboy,5320202
+dev,dentista,8630504
+dev,construção de casas e prédios,4120400
+dev,transportadora de cargas entre estados,4930202
+dev,curso de inglês,8593700
+dev,criação de bois para corte,0151201
+dev,plantação de soja,0115600
+dev,hotel,5510801
+dev,agência de viagens,7911200
+dev,imobiliária corretagem de imóveis,6821801
+dev,lavagem de carros lava jato,4520005
+dev,conserto de computadores,9511800
+dev,gráfica impressão de panfletos,1813001
+dev,posto de gasolina,4731800
+test,mercadinho de bairro,4712100
+test,supermercado,4711302
+test,lanchonete,5611203
+test,barbearia,9602501
+test,clínica veterinária,7500100
+test,consultoria em gestão empresarial,7020400
+test,borracharia,4520006
+test,floricultura,4789002
+test,creche,8511200
+test,escola de ensino fundamental,8513900
+test,serviço de fotografia para casamentos,7420001
+test,instalação elétrica em residências,4321500
+test,pintura de paredes de edifícios,4330404
+test,encanador,4322301
+test,hospedagem de sites,6311900
+test,agência de publicidade,7311400
+test,aluguel de carros sem motorista,7711000
+test,taxista,4923001
+test,transporte escolar,4924800
+test,venda de celulares,4752100
+test,ótica,4774100
+test,papelaria,4761003
+test,livraria,4761001
+test,joalheria,4783101
+test,açougue,4722901
+test,peixaria,4722902
+test,fabricação de sorvetes,1053800
+test,cervejaria artesanal,1113502
+test,marcenaria fabricação de móveis de madeira,3101200
+test,serralheria,2542000
+test,costureira conserto de roupas,9529199
+test,lavanderia,9601701
+test,limpeza de prédios e escritórios,8121400
+test,segurança patrimonial vigilância,8011101
+test,buffet para festas,5620102
+test,organização de festas e eventos,8230001
+test,fisioterapeuta,8650004
+test,psicólogo,8650003
+test,laboratório de análises clínicas,8640202
+test,autoescola,8599601
+test,funerária,9603304
+test,criação de galinhas para ovos,0155505
+test,pesca no mar,0311601
+test,energia solar geração de eletricidade,3511501
+test,coleta de lixo,3811400

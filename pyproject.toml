@@ -1,17 +1,17 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ode-pacote"
+name = "cnaescout"
 dynamic = ["version"]
-description = "Descrição curta do pacote"
+description = "Offline CNAE subclass suggestions for Brazilian business activity descriptions, with evidence"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Yury Cavalcante" }]
-keywords = ["data-engineering"]
+keywords = ["cnae", "ibge", "brazil", "classification", "data-engineering"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -23,27 +23,31 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Natural Language :: Portuguese (Brazilian)",
     "Typing :: Typed",
 ]
 dependencies = []
+
+[project.scripts]
+cnaescout = "cnaescout._cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.urls]
-Homepage = "https://github.com/YUCAVALCANTE/ode-pacote"
-Issues = "https://github.com/YUCAVALCANTE/ode-pacote/issues"
-Changelog = "https://github.com/YUCAVALCANTE/ode-pacote/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/YUCAVALCANTE/cnaescout"
+Issues = "https://github.com/YUCAVALCANTE/cnaescout/issues"
+Changelog = "https://github.com/YUCAVALCANTE/cnaescout/blob/main/CHANGELOG.md"
 Toolkit = "https://github.com/YUCAVALCANTE/open-data-engineering-toolkit"
 
 [tool.setuptools.dynamic]
-version = { attr = "ode_pacote.__version__" }
+version = { attr = "cnaescout._version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-ode_pacote = ["py.typed"]
+cnaescout = ["py.typed", "data/*.json.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

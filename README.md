@@ -1,45 +1,104 @@
-# ode-template
+# CNAEScout
 
-Repositório-modelo dos pacotes do [Open Data Engineering Toolkit](https://github.com/YUCAVALCANTE/open-data-engineering-toolkit).
-Cada pacote novo começa daqui, já com estrutura `src/`, tipagem, testes, CI em Linux/Windows/macOS
-e Python 3.11–3.14, build verificado com instalação limpa e publicação no TestPyPI/PyPI por
-Trusted Publishing.
+Suggests CNAE subclasses for Brazilian business activity descriptions, offline, showing the official text behind each suggestion.
+Part of the [Open Data Engineering Toolkit](https://github.com/YUCAVALCANTE/open-data-engineering-toolkit).
 
-## Criar um pacote novo
+[![CI](https://github.com/YUCAVALCANTE/cnaescout/actions/workflows/ci.yml/badge.svg)](https://github.com/YUCAVALCANTE/cnaescout/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/cnaescout)](https://pypi.org/project/cnaescout/)
 
-1. **Use this template → Create a new repository**, com o nome da distribuição (ex.: `ode-delta`).
-2. Clone e rode, na raiz:
+[Português](#português)
 
-   ```
-   python renomear.py ode-delta
-   ```
+## Install
 
-   Isso troca `ode-pacote`/`ode_pacote` pelo nome novo em todos os arquivos e renomeia a pasta.
-3. Ajuste a descrição em `pyproject.toml` e o quickstart no README e no passo de fumaça do CI.
-4. Crie os ambientes `testpypi` e `pypi` (Settings → Environments) e, no `pypi`, marque
-   **Required reviewers**, desmarque **Allow administrators to bypass** e limite a tags `v*`.
-5. Cadastre o *pending publisher* no [TestPyPI](https://test.pypi.org/manage/account/publishing/)
-   e no [PyPI](https://pypi.org/manage/account/publishing/): owner `YUCAVALCANTE`, repositório,
-   workflow `publicar.yml` e o ambiente correspondente.
+```bash
+pip install cnaescout
+```
 
-## Publicar uma versão
+Python 3.11+, no runtime dependencies, no network access.
 
-1. Atualize `__version__` em `src/<modulo>/__init__.py` e o `CHANGELOG.md`.
-2. Crie uma Release com a tag `v<versão>` (ex.: `v0.1.0`).
-3. O workflow **Publicar** confere versão × tag, gera wheel e sdist, publica no TestPyPI e
-   espera a aprovação no ambiente `pypi` para publicar no PyPI.
-4. Na execução, **Review deployments → Approve** publica no PyPI; **Reject** encerra só com o
-   TestPyPI. Versões de teste (`.devN`) devem ser rejeitadas.
+## Quickstart
 
-Uma versão publicada no PyPI não pode ser substituída; erros se corrigem com uma versão nova.
+```python
+from cnaescout import search
 
-## O que vem pronto
+result = search("transporte escolar", top_k=3)
+for item in result["candidates"]:
+    print(item["code"], item["description"], item["score"], item["matched_text"])
+```
 
-| Arquivo | Função |
-|---|---|
-| `pyproject.toml` | Metadados, licença Apache-2.0, extras `dev`, ruff, mypy estrito, pytest |
-| `src/ode_pacote/` | Código; `py.typed` marca o pacote como tipado |
-| `.github/workflows/ci.yml` | Lint, tipos, testes (3 sistemas × 4 versões), build e instalação limpa |
-| `.github/workflows/publicar.yml` | TestPyPI → aprovação → PyPI, via OIDC |
-| `.github/dependabot.yml` | Atualizações mensais de actions e dependências |
-| `SECURITY.md`, `CONTRIBUTING.md`, templates | Governança mínima |
+```bash
+cnaescout search "transporte escolar" --top-k 3
+cnaescout batch companies.csv --id-column id --text-column description -o suggestions.json
+cnaescout show 4924-8/00
+```
+
+Descriptions must be in Portuguese, the language of the taxonomy. `batch` reads a UTF-8, comma-separated CSV and keeps every row, including empty ones. Output files are never overwritten. Exit code 0 means the search ran, even without candidates; 2 means invalid input or an I/O error.
+
+## What each result contains
+
+| Field | Meaning |
+| --- | --- |
+| `code`, `description` | Official subclass |
+| `score` | 0 to 1: half TF-IDF similarity with the best official phrase, half share of your words found in the subclass text. **Not a probability** |
+| `matched_text`, `matched_terms` | The official phrase that matched best, and the word stems in common |
+| `exclusions` | Official "does not include" notes close to your text, usually with the right code |
+| `unknown_terms` | Word stems that appear nowhere in the taxonomy, so they could not help |
+
+A result is a suggestion for a person to review, not a tax or legal classification.
+
+## Data
+
+The package includes the **CNAE-Subclasses 2.3** texts from IBGE/Concla: 1,332 subclasses and 17,282 activity phrases, retrieved on 2026-12-26 from the [IBGE API](https://servicodados.ibge.gov.br/api/v2/cnae/subclasses). Every report carries the edition, source and SHA-256. The texts belong to their official source and are not covered by this package's license; see [NOTICE](NOTICE).
+
+To use another edition, save the API response and import it:
+
+```python
+from cnaescout import Index, load_catalog
+
+index = Index(load_catalog("subclasses.json", edition="CNAE-Subclasses 2.4"))
+```
+
+## How good is it?
+
+| Test (none of these examples guided the design) | Queries | Right code first | In the top 3 | In the top 5 |
+| --- | ---: | ---: | ---: | ---: |
+| Everyday descriptions, CNAEScout | 45 | **71.1%** | 84.4% | 86.7% |
+| Everyday descriptions, baseline | 45 | 48.9% | 68.9% | 80.0% |
+| Official phrases, CNAEScout | 821 | **59.7%** | 77.7% | 83.1% |
+| Official phrases, baseline | 821 | 52.6% | 68.6% | 75.2% |
+
+Measured on Windows with Python 3.13. Building the index took about 1 second and each search about 7 ms on that machine.
+
+- **Everyday descriptions** are 45 short texts such as "borracharia", written and labelled by the author before the scoring was tuned; one label was later corrected against the official text. This is a small sample and no substitute for a test with your own data.
+- **Official phrases** were removed from the index and used as queries. They share the vocabulary of the taxonomy, so they are easier than real text.
+- The **baseline** ranks subclasses by the number of query words they contain.
+
+The search matches words, not meaning. "Serviço de motoboy", for example, does not reach the right subclass (fast delivery) among the first ten. Reproduce with `python benchmarks/evaluate.py`.
+
+## Português
+
+O CNAEScout sugere subclasses CNAE a partir da descrição de uma atividade, sem internet, e mostra o texto oficial que sustenta cada sugestão.
+
+```python
+from cnaescout import search
+
+search("transporte escolar")["candidates"][0]["code"]  # "4924-8/00"
+```
+
+- O pacote traz a CNAE-Subclasses 2.3 do IBGE/Concla, com fonte, data e SHA-256 em cada relatório.
+- A nota vai de 0 a 1 e **não é uma probabilidade**.
+- Palavras que não existem na tabela oficial aparecem em `unknown_terms`.
+- `exclusions` mostra as notas oficiais de "não compreende" parecidas com o seu texto.
+- O resultado é uma sugestão para revisão humana e não substitui o enquadramento fiscal ou legal.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+ruff check .
+ruff format --check .
+mypy src
+pytest
+```
+
+Decisions: [docs/decisions.md](docs/decisions.md). License: Apache-2.0 (code).
